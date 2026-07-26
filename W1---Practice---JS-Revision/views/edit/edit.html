@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Editor</title>
+  <link rel="stylesheet" href="../../css/nav.css">
+  <style>
+    :root {
+      --bg-dark: #1a1b1e;
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --border-color: rgba(255, 255, 255, 0.1);
+      --accent-primary: #3b82f6;
+      --accent-hover: #2563eb;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    body {
+      margin: 0;
+      padding: 75px 20px 20px 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      background-color: var(--bg-dark);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      box-sizing: border-box;
+    }
+
+    #container {
+      width: 100%;
+      max-width: 700px;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+
+    #addBtn {
+      background: var(--accent-primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #addBtn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    #questionList {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .question-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      transition: background 0.2s;
+    }
+
+    .question-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .question-text {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-right: 15px;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: all 0.2s;
+    }
+
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    dialog {
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      width: 450px;
+      background: #232426;
+      color: white;
+      padding: 30px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      margin-left: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: white;
+      font-size: 15px;
+    }
+
+    .dialog-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn-save {
+      flex: 2;
+      background: var(--accent-primary);
+      border: none;
+      color: white;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="left">
+      <img src="../../img/Logo.png" alt="Logo">
+      Quiz App
+    </div>
+    <div class="right">
+      <a href="../index.html">Home</a>
+      <a href="" style="background-color: #103be867;">Edit Quiz</a>
+      <a href="../play/play.html">Try Quiz</a>
+    </div>
+  </nav>
+
+  <div id="container">
+    <div class="header">
+      <h1>Quiz Editor</h1>
+      <button id="addBtn">+ New Question</button>
+    </div>
+
+    <div id="questionList"></div>
+
+    <dialog id="questionDialog">
+      <h2 id="dialogTitle" style="margin-top:0">Edit Question</h2>
+      
+      <div class="input-group">
+        <label>Question Title</label>
+        <input id="title" placeholder="e.g. What is the capital of..." />
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="input-group">
+          <label>Choice A</label>
+          <input id="A" />
+        </div>
+        <div class="input-group">
+          <label>Choice B</label>
+          <input id="B" />
+        </div>
+        <div class="input-group">
+          <label>Choice C</label>
+          <input id="C" />
+        </div>
+        <div class="input-group">
+          <label>Choice D</label>
+          <input id="D" />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Correct Answer</label>
+        <select id="correct">
+          <option value="A">Choice A</option>
+          <option value="B">Choice B</option>
+          <option value="C">Choice C</option>
+          <option value="D">Choice D</option>
+        </select>
+      </div>
+
+      <div class="dialog-footer">
+        <button class="btn-cancel" onclick="dialog.close()">Cancel</button>
+        <button id="saveBtn" class="btn-save">Save Question</button>
+      </div>
+    </dialog>
+  </div>
+
+  <script defer src="edit.js"></script>
+</body>
+</html>
